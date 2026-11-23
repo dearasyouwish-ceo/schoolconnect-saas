@@ -24,6 +24,7 @@ The first pilot workspace is intended for Little Blue and Yellow Learning Center
 - Frontend: responsive web app
 - Backend: Supabase Postgres, Auth, and Row Level Security
 - Messaging: Meta WhatsApp Cloud API through a server-side webhook / n8n
+- Integration runbook: [Meta Cloud API + n8n setup, workflows, security, and test plan](docs/meta-cloud-api-n8n-runbook.md)
 - Hosting: static hosting for the prototype; managed deployment for production
 
 ## Preview
