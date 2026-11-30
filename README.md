@@ -33,7 +33,7 @@ Open `index.html` in a browser. The prototype uses browser-local demo data. Do n
 
 ## Database
 
-The initial schema is in `supabase/migrations/0001_schoolconnect_core.sql`. Review it with a Supabase engineer before applying it to a production project. It intentionally does not include public anonymous write access or a privileged booking function.
+The initial schema is in `supabase/migrations/0001_schoolconnect_core.sql`. The next migration, `supabase/migrations/0002_whatsapp_ingestion_queue.sql`, adds a backend-only webhook inbox, conversation state, consent evidence, and atomic n8n worker lease/acknowledgement RPCs. See [the queue setup and acceptance tests](supabase/tests/whatsapp-ingestion-queue.md). Apply migrations only in a disposable/non-production Supabase project after review. These files do not deploy a webhook, connect n8n, or provide live booking.
 
 ## Before production
 
