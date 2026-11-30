@@ -98,6 +98,16 @@ security definer
 set search_path = ''
 as $$
 begin
+  -- Reap exhausted retries and crashed final-attempt leases on every poll.
+  update public.whatsapp_webhook_events
+     set processing_status = 'dead_letter',
+         locked_by = null,
+         locked_until = null,
+         last_error_code = coalesce(last_error_code, 'retry_limit_reached')
+   where attempts >= 8
+     and (processing_status in ('queued','retry')
+          or (processing_status = 'processing' and locked_until < now()));
+
   if p_worker_id is null or length(trim(p_worker_id)) < 1 or length(p_worker_id) > 120 then
     raise exception 'invalid worker id';
   end if;
