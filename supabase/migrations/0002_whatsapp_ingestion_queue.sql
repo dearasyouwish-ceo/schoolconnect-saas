@@ -153,3 +153,71 @@ comment on table public.whatsapp_conversations is
   'Backend-managed WhatsApp conversation state; do not expose raw state or identities publicly.';
 comment on table public.whatsapp_consent_events is
   'Append-only consent evidence; sending still requires a separate outbound policy check.';
+
+
+-- Worker acknowledgement/failure path. A worker can only settle its own active lease.
+create or replace function public.finish_whatsapp_webhook_event(
+  p_event_id uuid,
+  p_worker_id text,
+  p_success boolean,
+  p_error_code text default null,
+  p_retry_delay_seconds integer default 60
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_attempts integer;
+  v_status text;
+begin
+  if p_worker_id is null or length(trim(p_worker_id)) < 1 then
+    raise exception 'invalid worker id';
+  end if;
+  if p_retry_delay_seconds < 5 or p_retry_delay_seconds > 3600 then
+    raise exception 'retry delay must be between 5 and 3600 seconds';
+  end if;
+
+  select e.attempts into v_attempts
+    from public.whatsapp_webhook_events e
+   where e.id = p_event_id
+     and e.processing_status = 'processing'
+     and e.locked_by = p_worker_id
+     and e.locked_until > now()
+   for update;
+
+  if not found then
+    raise exception 'event lease not found, expired, or owned by another worker';
+  end if;
+
+  if p_success then
+    v_status := 'processed';
+    update public.whatsapp_webhook_events
+       set processing_status = v_status,
+           processed_at = now(),
+           locked_by = null,
+           locked_until = null,
+           last_error_code = null
+     where id = p_event_id;
+  else
+    v_status := case when v_attempts >= 8 then 'dead_letter' else 'retry' end;
+    update public.whatsapp_webhook_events
+       set processing_status = v_status,
+           available_at = case when v_status = 'retry'
+                               then now() + make_interval(secs => p_retry_delay_seconds)
+                               else available_at end,
+           locked_by = null,
+           locked_until = null,
+           last_error_code = left(coalesce(p_error_code, 'processing_failed'), 120)
+     where id = p_event_id;
+  end if;
+
+  return v_status;
+end;
+$$;
+
+revoke all on function public.finish_whatsapp_webhook_event(uuid,text,boolean,text,integer)
+  from public, anon, authenticated;
+grant execute on function public.finish_whatsapp_webhook_event(uuid,text,boolean,text,integer)
+  to service_role;
