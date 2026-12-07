@@ -21,7 +21,7 @@ The gateway uses the existing `whatsapp_channels` and `whatsapp_webhook_events` 
    - `META_WEBHOOK_VERIFY_TOKEN` (a long random value, distinct from App Secret)
    - `SUPABASE_SERVICE_ROLE_KEY`
 4. Confirm `SUPABASE_URL` is available to the Edge Function runtime.
-5. Deploy the function and set `verify_jwt=false` using the supplied config. The Meta webhook is externally authenticated by its signature, not by a Supabase user JWT.
+5. Deploy the function and set `verify_jwt=false` using `supabase/config.toml`. The Meta webhook is externally authenticated by its signature, not by a Supabase user JWT.
 6. Configure Meta callback URL:
    `https://<PROJECT_REF>.supabase.co/functions/v1/whatsapp-webhook`
    and enter the exact verify token.
