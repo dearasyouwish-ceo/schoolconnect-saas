@@ -25,6 +25,7 @@ The first pilot workspace is intended for Little Blue and Yellow Learning Center
 - Backend: Supabase Postgres, Auth, and Row Level Security
 - Messaging: Meta WhatsApp Cloud API through a server-side webhook / n8n
 - Integration runbook: [Meta Cloud API + n8n setup, workflows, security, and test plan](docs/meta-cloud-api-n8n-runbook.md)
+- Webhook gateway: [signed Meta webhook Edge Function and setup/test guide](docs/meta-webhook-gateway.md)
 - Hosting: static hosting for the prototype; managed deployment for production
 
 ## Preview
@@ -33,7 +34,7 @@ Open `index.html` in a browser. The prototype uses browser-local demo data. Do n
 
 ## Database
 
-The initial schema is in `supabase/migrations/0001_schoolconnect_core.sql`. The next migration, `supabase/migrations/0002_whatsapp_ingestion_queue.sql`, adds a backend-only webhook inbox, conversation state, consent evidence, and atomic n8n worker lease/acknowledgement RPCs. See [the queue setup and acceptance tests](supabase/tests/whatsapp-ingestion-queue.md). Apply migrations only in a disposable/non-production Supabase project after review. These files do not deploy a webhook, connect n8n, or provide live booking.
+The initial schema is in `supabase/migrations/0001_schoolconnect_core.sql`. The next migration, `supabase/migrations/0002_whatsapp_ingestion_queue.sql`, adds a backend-only webhook inbox, conversation state, consent evidence, and atomic n8n worker lease/acknowledgement RPCs. A starter signed Meta webhook gateway is in `supabase/functions/whatsapp-webhook/index.ts`. See [the queue setup and acceptance tests](supabase/tests/whatsapp-ingestion-queue.md). Apply migrations only in a disposable/non-production Supabase project after review. These files do not deploy a webhook, connect n8n, or provide live booking.
 
 ## Before production
 
