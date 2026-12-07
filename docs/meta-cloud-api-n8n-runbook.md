@@ -48,7 +48,7 @@ SchoolConnect admin dashboard / staff handoff queue
 
 **Why the gateway is separate:** Meta documents a GET verification request and POST notifications signed with HMAC-SHA256 using the app secret. The exact POST bytes must be used for verification; do not parse and re-serialize JSON before checking the signature. The gateway should durably store the event before acknowledging it, because Meta retries failed webhook deliveries and does not provide an API for retrieving historical webhook payloads later.
 
-The existing SQL migration does not yet contain the webhook event queue, phone-number-to-school mapping, conversation-state table, or queue-claim RPC. Those are a later database migration, not something already deployed.
+The queue, conversation-state table, consent evidence, and worker-claim RPC are now defined in `supabase/migrations/0002_whatsapp_ingestion_queue.sql`; they are still only repository SQL until explicitly applied to a Supabase project. The phone-number-to-school mapping uses `whatsapp_channels.phone_number_id` and must be configured by an authorized school owner. The signed webhook gateway starter is in `supabase/functions/whatsapp-webhook/index.ts`; it is not deployed until separately configured and deployed.
 
 ## 2. Meta assets and credentials
 
